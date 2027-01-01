@@ -6,32 +6,38 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          repository: TARKZiM/android_kernel_samsung_sm7225
+          ref: lineage-24.0
+      - name: Add SukiSU
+        run: |
+          curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s builtin
+          ls -la drivers/kernelsu
+          grep -rn kernelsu drivers/Makefile drivers/Kconfig
       - name: Install deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev libelf-dev zip curl git python3
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev zip curl git python3 python2
+          sudo ln -sf /usr/bin/python2 /usr/local/bin/python
       - name: Toolchain
         run: |
-          mkdir -p $HOME/tc/clang $HOME/tc/gcc
-          curl -L https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902b.tar.gz | tar -xz -C $HOME/tc/clang
-          curl -L https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/+archive/refs/heads/android11-release.tar.gz | tar -xz -C $HOME/tc/gcc
-      - name: KernelSU-Next
-        run: |
-          grep -rn "CONFIG_KSU" arch/arm64/configs/vendor/a42xq_eur_open_defconfig || true
-          ls security/kernelsu drivers/kernelsu 2>/dev/null || true
-          curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -
+          mkdir -p /home/runner/tc/clang /home/runner/tc/gcc
+          curl -L https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902b.tar.gz | tar -xz -C /home/runner/tc/clang
+          curl -L https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/+archive/refs/heads/android11-release.tar.gz | tar -xz -C /home/runner/tc/gcc
       - name: Build
         run: |
-          export PATH=$HOME/tc/clang/bin:$HOME/tc/gcc/bin:$PATH
-          make O=out ARCH=arm64 vendor/a42xq_eur_open_defconfig
-          ./scripts/config --file out/.config -e KSU -e KPROBES -e HAVE_KPROBES -e KPROBE_EVENTS
-          make O=out ARCH=arm64 olddefconfig
+          export PATH=/home/runner/tc/clang/bin:/home/runner/tc/gcc/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          export ARCH=arm64
+          export SUBARCH=arm64
+          clang --version
+          make O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- vendor/a42xq_eur_open_defconfig
+          ./scripts/config --file out/.config -e KSU -e KPROBES -e HAVE_KPROBES -e KPROBE_EVENTS -e KALLSYMS -e KALLSYMS_ALL
+          make O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- olddefconfig
           grep CONFIG_KSU out/.config
-          make -j$(nproc) O=out ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi-
+          grep CONFIG_KPROBES out/.config
+          make -j4 O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- Image
+          ls -lh out/arch/arm64/boot/
       - uses: actions/upload-artifact@v4
         with:
           name: kernel
-          path: |
-            out/arch/arm64/boot/Image*
-            out/arch/arm64/boot/dts/**/*.dtb
-            out/arch/arm64/boot/dtbo.img
+          path: out/arch/arm64/boot/Image*
