@@ -9,7 +9,8 @@ jobs:
       - name: Install deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev libelf-dev zip curl git python3
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev zip curl git python3 python2
+          sudo ln -sf $(which python2) /usr/local/bin/python
       - name: Toolchain
         run: |
           mkdir -p $HOME/tc/clang $HOME/tc/gcc
