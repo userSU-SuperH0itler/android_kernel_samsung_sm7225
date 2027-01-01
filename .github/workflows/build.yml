@@ -18,7 +18,7 @@ jobs:
           sed -i '/kernelsu/d' drivers/Kconfig
           curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s builtin
           ls -la drivers/kernelsu
-          grep -rn MANUAL_HOOK drivers/kernelsu/Kconfig
+          cat drivers/kernelsu/Kconfig
       - name: Toolchain
         run: |
           mkdir -p /home/runner/tc/clang /home/runner/tc/gcc
