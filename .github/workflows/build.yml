@@ -17,8 +17,21 @@ jobs:
           sed -i '/kernelsu/d' drivers/Makefile
           sed -i '/kernelsu/d' drivers/Kconfig
           curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s builtin
-          sed -i '/ksu_/d' fs/open.c fs/read_write.c fs/stat.c fs/exec.c drivers/tty/pty.c drivers/input/input.c
-          grep -rn ksu_ fs/open.c fs/read_write.c fs/stat.c fs/exec.c drivers/tty/pty.c drivers/input/input.c || true
+          cat > kernel/ksu_stubs.c <<'EOF'
+          #include <linux/types.h>
+          #include <linux/fs.h>
+          bool ksu_vfs_read_hook = false;
+          bool ksu_execveat_hook = false;
+          bool ksu_input_hook = false;
+          int ksu_handle_faccessat(int *dfd, const char __user **filename_user, int *mode, int *flags) { return 0; }
+          int ksu_handle_stat(int *dfd, const char __user **filename_user, int *flags) { return 0; }
+          int ksu_handle_sys_read(unsigned int fd, char __user **buf_ptr, size_t *count_ptr) { return 0; }
+          int ksu_handle_execveat(int *fd, struct filename **filename_ptr, void *argv, void *envp, int *flags) { return 0; }
+          int ksu_handle_execveat_sucompat(int *fd, struct filename **filename_ptr, void *argv, void *envp, int *flags) { return 0; }
+          int ksu_handle_devpts(struct inode *inode) { return 0; }
+          int ksu_handle_input_handle_event(unsigned int *type, unsigned int *code, int *value) { return 0; }
+          EOF
+          echo 'obj-y += ksu_stubs.o' >> kernel/Makefile
           ls -la drivers/kernelsu
       - name: Toolchain
         run: |
