@@ -16,22 +16,17 @@ jobs:
           mkdir -p /home/runner/tc/clang /home/runner/tc/gcc
           curl -L https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902b.tar.gz | tar -xz -C /home/runner/tc/clang
           curl -L https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/+archive/refs/heads/android11-release.tar.gz | tar -xz -C /home/runner/tc/gcc
-          ls /home/runner/tc/gcc/bin
       - name: Build
         run: |
           export PATH=/home/runner/tc/clang/bin:/home/runner/tc/gcc/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
           export ARCH=arm64
           export SUBARCH=arm64
-          export CC=clang
-          export CLANG_TRIPLE=aarch64-linux-gnu-
-          export CROSS_COMPILE=aarch64-linux-android-
-          export CROSS_COMPILE_ARM32=arm-linux-androideabi-
           clang --version
-          make O=out vendor/a42xq_eur_open_defconfig
+          make O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- vendor/a42xq_eur_open_defconfig
           ./scripts/config --file out/.config -e KSU -e KPROBES -e HAVE_KPROBES -e KPROBE_EVENTS
-          make O=out olddefconfig
+          make O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- olddefconfig
           grep CONFIG_KSU out/.config
-          make -j4 O=out
+          make -j4 O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi-
       - uses: actions/upload-artifact@v4
         with:
           name: kernel
