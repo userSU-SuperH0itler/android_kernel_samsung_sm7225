@@ -6,11 +6,16 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: lineage-24.0
       - name: Install deps
         run: |
           sudo apt-get update
           sudo apt-get install -y bc bison flex libssl-dev libelf-dev zip curl git python3 python2
           sudo ln -sf /usr/bin/python2 /usr/local/bin/python
+      - name: Add SukiSU
+        run: |
+          curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s builtin
       - name: Toolchain
         run: |
           mkdir -p /home/runner/tc/clang /home/runner/tc/gcc
@@ -23,7 +28,7 @@ jobs:
           export SUBARCH=arm64
           clang --version
           make O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- vendor/a42xq_eur_open_defconfig
-          ./scripts/config --file out/.config -e KSU -d KPROBES -d KPROBE_EVENTS
+          ./scripts/config --file out/.config -e KSU -e KSU_MANUAL_HOOK -d KPROBES -d KPROBE_EVENTS
           make O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- olddefconfig
           grep CONFIG_KSU out/.config
           grep CONFIG_KPROBES out/.config
