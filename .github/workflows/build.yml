@@ -17,6 +17,8 @@ jobs:
           sed -i '/kernelsu/d' drivers/Makefile
           sed -i '/kernelsu/d' drivers/Kconfig
           curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s builtin
+          sed -i '/ksu_/d' fs/open.c fs/read_write.c fs/stat.c fs/exec.c drivers/tty/pty.c drivers/input/input.c
+          grep -rn ksu_ fs/open.c fs/read_write.c fs/stat.c fs/exec.c drivers/tty/pty.c drivers/input/input.c || true
           ls -la drivers/kernelsu
       - name: Toolchain
         run: |
