@@ -24,11 +24,17 @@ jobs:
       - name: Build
         run: |
           export PATH=$HOME/tc/clang/bin:$HOME/tc/gcc/bin:$PATH
-          make O=out ARCH=arm64 vendor/a42xq_eur_open_defconfig
+          export ARCH=arm64
+          export SUBARCH=arm64
+          export CC=clang
+          export CLANG_TRIPLE=aarch64-linux-gnu-
+          export CROSS_COMPILE=aarch64-linux-android-
+          export CROSS_COMPILE_ARM32=arm-linux-androideabi-
+          make O=out vendor/a42xq_eur_open_defconfig
           ./scripts/config --file out/.config -e KSU -e KPROBES -e HAVE_KPROBES -e KPROBE_EVENTS
-          make O=out ARCH=arm64 olddefconfig
+          make O=out olddefconfig
           grep CONFIG_KSU out/.config
-          make -j$(nproc) O=out ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi-
+          make -j$(nproc) O=out
       - uses: actions/upload-artifact@v4
         with:
           name: kernel
