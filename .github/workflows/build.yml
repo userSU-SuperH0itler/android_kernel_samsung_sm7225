@@ -18,7 +18,7 @@ jobs:
         run: |
           mkdir -p /home/runner/tc/clang /home/runner/tc/gcc
           curl -L https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902b.tar.gz | tar -xz -C /home/runner/tc/clang
-          curl -L https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/+archive/refs/heads/android11-release.tar.gz | tar -xz -C /home/runner/tc/gcc
+          curl -L https://codeload.github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9/tar.gz/refs/heads/lineage-19.1 | tar -xz -C /home/runner/tc/gcc --strip-components=1
       - name: Build
         run: |
           export PATH=/home/runner/tc/clang/bin:/home/runner/tc/gcc/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
