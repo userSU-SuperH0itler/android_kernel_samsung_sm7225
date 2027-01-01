@@ -18,11 +18,12 @@ jobs:
           sed -i '/kernelsu/d' drivers/Kconfig
           curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s builtin
           ls -la drivers/kernelsu
-          cat drivers/kernelsu/Kconfig
       - name: Toolchain
         run: |
-          mkdir -p /home/runner/tc/clang /home/runner/tc/gcc
-          curl -L https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902b.tar.gz | tar -xz -C /home/runner/tc/clang
+          mkdir -p /home/runner/tc/gcc
+          git clone --depth 1 --filter=blob:none --sparse -b android11-release https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 /home/runner/tc/clang-repo
+          cd /home/runner/tc/clang-repo && git sparse-checkout set clang-r383902b
+          mv /home/runner/tc/clang-repo/clang-r383902b /home/runner/tc/clang
           curl -L https://codeload.github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9/tar.gz/refs/heads/lineage-19.1 | tar -xz -C /home/runner/tc/gcc --strip-components=1
       - name: Build
         run: |
@@ -31,7 +32,7 @@ jobs:
           export SUBARCH=arm64
           clang --version
           make O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- vendor/a42xq_eur_open_defconfig
-          ./scripts/config --file out/.config -e KSU -e KSU_MANUAL_HOOK -d KPROBES -d KPROBE_EVENTS
+          ./scripts/config --file out/.config -e KSU -e KSU_TAMPER_SYSCALL_TABLE -d KPROBES -d KPROBE_EVENTS
           make O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- olddefconfig
           grep CONFIG_KSU out/.config
           grep CONFIG_KPROBES out/.config
