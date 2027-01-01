@@ -13,7 +13,12 @@ jobs:
           sudo ln -sf /usr/bin/python2 /usr/local/bin/python
       - name: Add SukiSU
         run: |
+          rm -rf drivers/kernelsu KernelSU
+          sed -i '/kernelsu/d' drivers/Makefile
+          sed -i '/kernelsu/d' drivers/Kconfig
           curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s builtin
+          ls -la drivers/kernelsu
+          grep -rn MANUAL_HOOK drivers/kernelsu/Kconfig
       - name: Toolchain
         run: |
           mkdir -p /home/runner/tc/clang /home/runner/tc/gcc
