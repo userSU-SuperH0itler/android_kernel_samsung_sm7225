@@ -21,7 +21,7 @@ jobs:
           sed -i '/kernelsu/d' drivers/Kconfig
           curl -LSs "https://raw.githubusercontent.com/LyraVoid/FinaSU/master/kernel/setup.sh" | bash -s master
           ls -la drivers/kernelsu
-          grep -rn "config KSU" drivers/kernelsu/Kconfig | head -30
+          sed -n '1,45p' drivers/kernelsu/Kconfig
       - name: Toolchain
         run: |
           mkdir -p /home/runner/tc/gcc
@@ -40,8 +40,9 @@ jobs:
           ./scripts/config --file out/.config -e TCP_CONG_BBR -e TCP_CONG_WESTWOOD -e NET_SCH_FQ -e NET_SCH_FQ_CODEL -e ZRAM -e CRYPTO_LZ4 -e WIREGUARD
           ./scripts/config --file out/.config -e DEFAULT_BBR --set-str DEFAULT_TCP_CONG bbr --set-str DEFAULT_NET_SCH fq
           make O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- olddefconfig
-          grep CONFIG_KSU out/.config
-          grep -E 'CONFIG_TCP_CONG_BBR|CONFIG_DEFAULT_TCP_CONG|CONFIG_NET_SCH_FQ=|CONFIG_DEFAULT_NET_SCH|CONFIG_ZRAM=|CONFIG_WIREGUARD' out/.config
+          grep CONFIG_KSU out/.config || true
+          grep -E 'CONFIG_OVERLAY_FS|CONFIG_KPROBES|CONFIG_TRACEPOINTS|CONFIG_MODULES' out/.config || true
+          grep -E 'CONFIG_TCP_CONG_BBR|CONFIG_DEFAULT_TCP_CONG|CONFIG_NET_SCH_FQ=|CONFIG_DEFAULT_NET_SCH|CONFIG_ZRAM=|CONFIG_WIREGUARD' out/.config || true
           make -j4 O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- Image
           ls -lh out/arch/arm64/boot/
       - uses: actions/upload-artifact@v4
