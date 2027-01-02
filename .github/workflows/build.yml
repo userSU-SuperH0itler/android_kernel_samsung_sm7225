@@ -14,31 +14,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison flex libssl-dev libelf-dev zip curl git python3 python2
           sudo ln -sf /usr/bin/python2 /usr/local/bin/python
-      - name: Add SukiSU
+      - name: Add FinaSU
         run: |
-          rm -rf drivers/kernelsu KernelSU
+          rm -rf drivers/kernelsu KernelSU FinaSU
           sed -i '/kernelsu/d' drivers/Makefile
           sed -i '/kernelsu/d' drivers/Kconfig
-          curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s builtin
-          cat > kernel/ksu_stubs.c <<'EOF'
-          #include <linux/types.h>
-          #include <linux/fs.h>
-          bool ksu_vfs_read_hook = false;
-          bool ksu_execveat_hook = false;
-          bool ksu_input_hook = false;
-          int ksu_handle_faccessat(int *dfd, const char __user **filename_user, int *mode, int *flags) { return 0; }
-          int ksu_handle_stat(int *dfd, const char __user **filename_user, int *flags) { return 0; }
-          int ksu_handle_sys_read(unsigned int fd, char __user **buf_ptr, size_t *count_ptr) { return 0; }
-          int ksu_handle_execveat(int *fd, struct filename **filename_ptr, void *argv, void *envp, int *flags) { return 0; }
-          int ksu_handle_execveat_sucompat(int *fd, struct filename **filename_ptr, void *argv, void *envp, int *flags) { return 0; }
-          int ksu_handle_devpts(struct inode *inode) { return 0; }
-          int ksu_handle_input_handle_event(unsigned int *type, unsigned int *code, int *value) { return 0; }
-          EOF
-          echo 'obj-y += ksu_stubs.o' >> kernel/Makefile
+          curl -LSs "https://raw.githubusercontent.com/LyraVoid/FinaSU/master/kernel/setup.sh" | bash -s master
           ls -la drivers/kernelsu
-          sed -n '320,370p' fs/open.c
-          grep -n ksu fs/open.c
-          exit 1
+          grep -rn "config KSU" drivers/kernelsu/Kconfig | head -30
       - name: Toolchain
         run: |
           mkdir -p /home/runner/tc/gcc
@@ -53,7 +36,7 @@ jobs:
           export SUBARCH=arm64
           clang --version
           make O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- vendor/a42xq_eur_open_defconfig
-          ./scripts/config --file out/.config -e KSU -e KSU_TAMPER_SYSCALL_TABLE -d KPROBES -d KPROBE_EVENTS
+          ./scripts/config --file out/.config -e KSU -d KPROBES -d KPROBE_EVENTS
           ./scripts/config --file out/.config -e TCP_CONG_BBR -e TCP_CONG_WESTWOOD -e NET_SCH_FQ -e NET_SCH_FQ_CODEL -e ZRAM -e CRYPTO_LZ4 -e WIREGUARD
           ./scripts/config --file out/.config -e DEFAULT_BBR --set-str DEFAULT_TCP_CONG bbr --set-str DEFAULT_NET_SCH fq
           make O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- olddefconfig
