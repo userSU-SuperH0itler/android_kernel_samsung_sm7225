@@ -51,9 +51,11 @@ jobs:
           clang --version
           make O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- vendor/a42xq_eur_open_defconfig
           ./scripts/config --file out/.config -e KSU -e KSU_TAMPER_SYSCALL_TABLE -d KPROBES -d KPROBE_EVENTS
+          ./scripts/config --file out/.config -e TCP_CONG_BBR -e TCP_CONG_WESTWOOD -e NET_SCH_FQ -e NET_SCH_FQ_CODEL -e ZRAM -e CRYPTO_LZ4 -e WIREGUARD
+          ./scripts/config --file out/.config -e DEFAULT_BBR --set-str DEFAULT_TCP_CONG bbr --set-str DEFAULT_NET_SCH fq
           make O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- olddefconfig
           grep CONFIG_KSU out/.config
-          grep CONFIG_KPROBES out/.config
+          grep -E 'CONFIG_TCP_CONG_BBR|CONFIG_DEFAULT_TCP_CONG|CONFIG_NET_SCH_FQ=|CONFIG_DEFAULT_NET_SCH|CONFIG_ZRAM=|CONFIG_WIREGUARD' out/.config
           make -j4 O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- Image
           ls -lh out/arch/arm64/boot/
       - uses: actions/upload-artifact@v4
