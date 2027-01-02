@@ -36,6 +36,9 @@ jobs:
           EOF
           echo 'obj-y += ksu_stubs.o' >> kernel/Makefile
           ls -la drivers/kernelsu
+          sed -n '320,370p' fs/open.c
+          grep -n ksu fs/open.c
+          exit 1
       - name: Toolchain
         run: |
           mkdir -p /home/runner/tc/gcc
